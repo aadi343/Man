@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Guess the Song </title>
+
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      font-family: 'Poppins', sans-serif;
+      color: white;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      height: 100vh;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .active {
+      display: flex;
+    }
+
+    h1 {
+      font-size: 2.6rem;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 1.9rem;
+      margin-bottom: 40px;
+      opacity: 0.9;
+    }
+
+    button {
+      padding: 15px 40px;
+      font-size: 1.3rem;
+      border: none;
+      border-radius: 14px;
+      background: #ff9800;
+      color: #000;
+      box-shadow: 0 7px #c77700;
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+
+    button:active {
+      box-shadow: 0 3px #c77700;
+      transform: translateY(4px);
+    }
+
+    .lyrics-container {
+      width: 90%;
+      max-width: 650px;
+      height: 75vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      background: rgba(0,0,0,0.35);
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .line {
+      font-size: 1.95rem;
+      line-height: 2.8rem;
+      margin-bottom: 22px;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: all 0.6s ease;
+      text-align: center;
+    }
+
+    .line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- PAGE 1 -->
+  <div class="screen active" id="page1">
+    <h1><b>you already know it’s a song </b></h1>
+    <h2>guess which songggg</h2>
+    <button onclick="startSong()">Reveal </button>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div class="screen" id="page2">
+    <div class="lyrics-container" id="lyricsBox"></div>
+  </div>
+
+  <audio id="song">
+    <source src="Sahiba.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const audio = document.getElementById("song");
+    const lyricsBox = document.getElementById("lyricsBox");
+
+    const lyricsData = [
+      { time: 1.5, text: "Sahiba, aaye ghar kaahe na" },
+      { time: 4.01, text: "Aise toh sataye na" },
+      { time: 6.71, text: "Dekhun tujhko chain aata hai" },
+      { time: 10.70, text: "Sahiba, neendein veendein aaye na" },
+      { time: 16.00, text: "Raatein kaati jaaye na" },
+      { time: 20.60, text: "Tera hi khayal din rain aata hai" },
+      { time: 23.65, text: "Sahiba samundar meri aankhon mein reh gaye" },
+      { time: 25.50, text: "Hum aate aate jaana teri yaadon mein reh gaye" }
+    ];
+
+    let index = 0;
+
+    function startSong() {
+      page1.classList.remove("active");
+      page2.classList.add("active");
+
+      audio.volume = 0.05;
+      audio.play();
+
+      let v = 0.05;
+      const fade = setInterval(() => {
+        if (v < 0.85) {
+          v += 0.02;
+          audio.volume = v;
+        } else {
+          clearInterval(fade);
+        }
+      }, 300);
+
+      requestAnimationFrame(syncLyrics);
+    }
+
+    function syncLyrics() {
+      if (index >= lyricsData.length) return;
+
+      if (audio.currentTime >= lyricsData[index].time - 0.2) {
+        const div = document.createElement("div");
+        div.className = "line";
+        div.innerText = lyricsData[index].text;
+
+        lyricsBox.appendChild(div);
+
+        requestAnimationFrame(() => {
+          div.classList.add("show");
+          lyricsBox.scrollTop = lyricsBox.scrollHeight;
+        });
+
+        index++;
+      }
+      requestAnimationFrame(syncLyrics);
+    }
+  </script>
+
+</body>
+</html>
